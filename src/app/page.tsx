@@ -21,9 +21,14 @@ export default function Home() {
           Built for the <span className="marker">long run</span>
         </h1>
         <p className="lead">
-          Hi <span aria-hidden="true" className="wave">👋</span> I’m Isak, a senior software
-          engineer and consultant. I write about Kafka and distributed systems:
-          what breaks, and how to build so it survives.
+          Hi <span aria-hidden="true" className="wave">👋</span> I’m Isak. I
+          build and explore backend systems, with a particular interest in
+          distributed systems, event-driven architecture and the engineering
+          trade-offs behind reliable software.
+        </p>
+        <p className="detail">
+          Writing about Java, Spring Boot, Kafka and the things I learn along
+          the way.
         </p>
         <div className="hero-links">
           <Link href="/about" className="link">
@@ -38,9 +43,9 @@ export default function Home() {
             <p className="eyebrow">Where systems break</p>
             <h2>At the desk</h2>
             <p>
-              5+ years of building backend systems with Java, Spring and Kafka.
-              I’m most interested in what happens over time, when abstractions
-              leak and assumptions break.
+              I’m a senior software engineer and consultant with 5+ years of
+              experience. What interests me most is what happens after the
+              deploy: when systems fail, retry and have to recover.
             </p>
             <Link href="/tags/tech" className="link">
               All engineering posts

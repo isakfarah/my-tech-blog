@@ -274,6 +274,10 @@ a:hover {
   line-height: 1.45;
   color: var(--head);
 }
+.hero .detail {
+  margin-top: 0.75rem;
+  color: var(--muted);
+}
 .hero-links {
   display: flex;
   flex-wrap: wrap;
