@@ -20,6 +20,7 @@ export default function RunningPage() {
     <>
       <header className="page-header running-header">
         <div>
+          <p className="eyebrow">Where legs break</p>
           <h1>Running</h1>
           <p>
             The other half of the long run. The A-goal is a 1:13 half marathon.

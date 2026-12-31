@@ -4,6 +4,7 @@ import { getAllPostsMetadata } from "../../lib/mdx";
 import { getTraining } from "../../lib/training";
 import { FailurePath } from "./components/failure-path";
 import { PostList } from "./components/post-list";
+import { RaceBib } from "./components/race-bib";
 
 const RECENT_POSTS = 5;
 
@@ -20,7 +21,7 @@ export default function Home() {
           Built for the <span className="marker">long run</span>
         </h1>
         <p className="lead">
-          Hi <span aria-hidden="true">👋</span> I’m Isak, a senior software
+          Hi <span aria-hidden="true" className="wave">👋</span> I’m Isak, a senior software
           engineer and consultant. I write about Kafka and distributed systems:
           what breaks, and how to build so it survives.
         </p>
@@ -34,6 +35,7 @@ export default function Home() {
       <section className="desk">
         <div className="desk-intro">
           <div>
+            <p className="eyebrow">Where systems break</p>
             <h2>At the desk</h2>
             <p>
               5+ years of building backend systems with Java, Spring and Kafka.
@@ -51,6 +53,7 @@ export default function Home() {
 
       <div className="beyond">
         <section>
+          <p className="eyebrow">Where I break it down</p>
           <h2>What I’m building</h2>
           <a
             href="https://github.com/kianfarah/spring-crash-course"
@@ -59,7 +62,11 @@ export default function Home() {
             rel="noopener noreferrer"
             className="project"
           >
-            <span>
+            <span className="cover" aria-hidden>
+              <span>Spring Boot crash course</span>
+              <i>2 h</i>
+            </span>
+            <span className="project-text">
               <b>Spring Boot crash course</b>
               <span>
                 A two-hour, hands-on introduction for Java developers, one git
@@ -70,20 +77,24 @@ export default function Home() {
           </a>
         </section>
 
-        <section>
-          <h2>Away from the desk</h2>
-          <p>
-            I run long distances.
-            {race && (
-              <>
-                {" "}
-                I’m training for the {race.name}, where the goal is 1:13.
-              </>
-            )}
-          </p>
-          <Link href="/running" className="link">
-            See my training
-          </Link>
+        <section className="away">
+          <div>
+            <p className="eyebrow">Where legs break</p>
+            <h2>After hours</h2>
+            <p>
+              I run long distances.
+              {race && (
+                <>
+                  {" "}
+                  I’m training for the {race.name}, where the goal is 1:13.
+                </>
+              )}
+            </p>
+            <Link href="/running" className="link">
+              See my training
+            </Link>
+          </div>
+          <RaceBib />
         </section>
       </div>
     </>
