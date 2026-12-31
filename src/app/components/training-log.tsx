@@ -20,7 +20,7 @@ export function TrainingLog() {
           {race && (
             <>
               {" "}
-              Race day is {race.name} on {formatDate(race.date)}.
+              I’m racing the {race.name} on {formatDate(race.date)}.
             </>
           )}
         </p>

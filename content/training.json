@@ -1,7 +1,7 @@
 {
   "goal": "1:13:00",
   "best": "1:18:15",
-  "race": null,
+  "race": { "name": "Berlin Half Marathon", "date": "2027-04-04" },
   "weeks": [
     { "week": "2026-10-05", "km": 54.3, "longest": 14.1 },
     { "week": "2026-10-12", "km": 32.7, "longest": 9.4 },
