@@ -28,6 +28,7 @@
   --mdx-yellow: #fcb32c;
   --mark: #ffe3a6;
   --line: #b9b7b0;
+  --bar: #c07d00;
   --blue: #2f6fb5;
   --blue-soft: #e3eefa;
   --red: #b3372b;
@@ -67,6 +68,7 @@
   --accent: #fcb32c;
   --mark: #5a4212;
   --line: #57565a;
+  --bar: #fcb32c;
   --blue: #7db4ec;
   --blue-soft: #1d3147;
   --red: #ff9a8c;
@@ -295,6 +297,7 @@ a:hover {
 
 /* Race bib: a paper object, so it keeps its own colours in dark mode */
 .bib {
+  display: block;
   container-type: inline-size;
   position: relative;
   justify-self: center;
@@ -362,6 +365,111 @@ a:hover {
   font: 750 1.875rem / 1.2 var(--display);
   letter-spacing: -0.02em;
   color: var(--head);
+}
+
+.bib:hover {
+  color: #17150f;
+}
+
+/* Training log: text beside one bar per week */
+.training {
+  display: grid;
+  gap: 2rem 4rem;
+  align-items: end;
+  margin-top: 5rem;
+  scroll-margin-top: 2rem;
+}
+@media (min-width: 56rem) {
+  .training {
+    grid-template-columns: 22rem minmax(0, 1fr);
+  }
+}
+.training h2 {
+  font: 750 1.875rem / 1.2 var(--display);
+  letter-spacing: -0.02em;
+  color: var(--head);
+}
+.training-text p {
+  margin-top: 0.75rem;
+}
+.training b {
+  font-weight: 600;
+  color: var(--head);
+}
+.weeks figcaption,
+.weeks-month {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.weeks ol {
+  display: flex;
+  margin-top: 0.5rem;
+}
+.weeks li {
+  position: relative;
+  flex: 1;
+}
+.weeks-plot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 11rem;
+  padding-top: 1.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.weeks-bar {
+  position: relative;
+  width: calc(100% - 4px);
+  max-width: 1.5rem;
+  border-radius: 4px 4px 0 0;
+  background: var(--bar);
+}
+.weeks li:hover .weeks-bar {
+  background: var(--head);
+}
+.weeks-value {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  translate: -50% 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--head);
+}
+.weeks-month {
+  display: block;
+  height: 1.75rem;
+  padding-top: 0.25rem;
+  text-align: center;
+}
+.weeks-tip {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 0.25rem);
+  left: 50%;
+  translate: -50% 0;
+  display: none;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--hair2);
+  border-radius: var(--r-sm);
+  background: var(--panel);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.weeks li:hover .weeks-tip {
+  display: block;
+}
+/* Keep the tooltip on screen at both ends */
+.weeks li:nth-child(-n + 3) .weeks-tip {
+  left: 0;
+  translate: none;
+}
+.weeks li:nth-last-child(-n + 3) .weeks-tip {
+  right: 0;
+  left: auto;
+  translate: none;
 }
 
 .pair {

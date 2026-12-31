@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getAllPostsMetadata } from "../../lib/mdx";
 import { PostList } from "./components/post-list";
 import { RaceBib } from "./components/race-bib";
+import { TrainingLog } from "./components/training-log";
 
 const RECENT_POSTS = 6;
 
@@ -50,6 +51,8 @@ export default function Home() {
         </div>
         <PostList posts={posts.slice(0, RECENT_POSTS)} />
       </section>
+
+      <TrainingLog />
 
       <div className="pair">
         <section>
