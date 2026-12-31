@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { SiGithub, SiLinkedin, SiInstagram, SiStrava } from "react-icons/si";
+import { FaLinkedin } from "react-icons/fa6";
+import { SiGithub, SiInstagram, SiStrava } from "react-icons/si";
 import { Code2, Activity, Coffee } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -42,11 +43,11 @@ export default function AboutPage() {
             />
             <SocialLink
               href="https://www.linkedin.com/in/isak-farah-5b86a5166/"
-              icon={<SiLinkedin />}
+              icon={<FaLinkedin />}
               label="LinkedIn"
             />
             <SocialLink
-              href="https://www.instagram.com/isak_isrunning/"
+              href="https://www.instagram.com/runwithisak/"
               icon={<SiInstagram />}
               label="Instagram"
             />
