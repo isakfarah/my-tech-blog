@@ -533,10 +533,32 @@ a:hover {
   border-color: var(--mdx-yellow);
 }
 
+.to-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  margin: 3rem 0 0 auto;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--hair2);
+  border-radius: var(--r);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--head);
+}
+.to-top:hover {
+  border-color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 .post-footer {
   display: grid;
   gap: 1.5rem;
-  margin-top: 4rem;
+  margin-top: 1.5rem;
   padding-top: 1.5rem;
   border-top: 1px solid var(--hair2);
 }

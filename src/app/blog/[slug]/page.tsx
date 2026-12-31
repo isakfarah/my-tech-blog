@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowUp } from "lucide-react";
 import { compileMDX } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
@@ -110,6 +111,11 @@ export default async function PostPage({
         </header>
 
         <div className="prose">{mdxContent}</div>
+
+        <a href="#top" className="to-top">
+          <ArrowUp aria-hidden className="h-4 w-4" />
+          Back to top
+        </a>
 
         {(newer || older) && (
           <nav className="post-footer">
