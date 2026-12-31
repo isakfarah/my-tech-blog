@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowUp } from "lucide-react";
 import { compileMDX } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
@@ -11,6 +12,13 @@ import {
 } from "../../../../lib/mdx";
 import { headingsPlugin, type Heading } from "../../../../lib/headings";
 import { Toc } from "@/app/components/toc";
+import { Callout } from "@/app/components/mdx/callout";
+import {
+  EventFlow,
+  OutboxCompare,
+  RetryFlow,
+} from "@/app/components/mdx/kafka-diagrams";
+import { PostLink } from "@/app/components/mdx/post-link";
 import { Pre } from "@/app/components/mdx/code-block";
 
 export function generateStaticParams() {
@@ -58,7 +66,14 @@ export default async function PostPage({
   const headings: Heading[] = [];
   const { content: mdxContent } = await compileMDX({
     source: content,
-    components: { pre: Pre },
+    components: {
+      a: PostLink,
+      pre: Pre,
+      Callout,
+      EventFlow,
+      OutboxCompare,
+      RetryFlow,
+    },
     options: {
       mdxOptions: {
         remarkPlugins: [remarkGfm],
@@ -96,6 +111,15 @@ export default async function PostPage({
         </header>
 
         <div className="prose">{mdxContent}</div>
+
+        <a
+          href="#top"
+          className="to-top"
+          aria-label="Back to top"
+          title="Back to top"
+        >
+          <ArrowUp aria-hidden className="h-7 w-7" />
+        </a>
 
         {(newer || older) && (
           <nav className="post-footer">
