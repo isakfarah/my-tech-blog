@@ -16,8 +16,8 @@ export default function Home() {
             Built for the <span className="marker">long run</span>
           </h1>
           <p className="lead">
-            I’m Isak, a senior software engineer, consultant and long-distance
-            runner.
+            Hi <span aria-hidden="true">👋</span> I’m Isak, a senior software
+            engineer, consultant and long-distance runner.
           </p>
           <p className="detail">
             I write about distributed systems, Kafka, and endurance, with a
