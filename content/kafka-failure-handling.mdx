@@ -12,7 +12,7 @@ This article follows a single event from an order service to a downstream consum
 
 <EventFlow />
 
-Step 2 is the outbox, which makes sure <mark>an event is never lost</mark>. Step 5 is the idempotency check, which makes <mark>duplicates harmless</mark>. The rest of the article explains how both work and what happens when a step fails.
+Step 2 is the outbox, which makes sure <mark>an event is never lost</mark>. Step 3 is the outbox job, scheduled background work that reads saved events from the database and sends them to Kafka. Step 5 is the idempotency check, which makes <mark>duplicates harmless</mark>. The rest of the article explains how both work and what happens when a step fails.
 
 ## Two kinds of failure
 
@@ -158,7 +158,7 @@ create table outbox_events (
 create index outbox_unsent on outbox_events (id) where sent_at is null;
 ```
 
-A separate relay publishes the pending rows and marks each one as sent <mark>only after Kafka has acknowledged it</mark>:
+The <mark>outbox job</mark> runs in the background on a schedule. It publishes the pending rows and marks each one as sent <mark>only after Kafka has acknowledged it</mark>:
 
 ```java
 @Scheduled(fixedDelay = 1000)
@@ -183,7 +183,7 @@ Waiting for each acknowledgement limits throughput, but it keeps the ordering si
 
 ### Fail fast when Kafka is down
 
-With default settings, `send()` can block for 60 seconds while it waits for broker metadata, and a record already handed to the producer has 120 seconds to be delivered. For a relay holding a database transaction open, that's a long time. Tighter limits help:
+With default settings, `send()` can block for 60 seconds while it waits for broker metadata, and a record already handed to the producer has 120 seconds to be delivered. For a job holding a database transaction open, that's a long time. Tighter limits help:
 
 ```yaml
 spring:
@@ -197,11 +197,11 @@ spring:
 
 `delivery.timeout.ms` has to be at least the sum of `request.timeout.ms` and `linger.ms`. A timeout doesn't prove that the record wasn't written, so the next attempt may create a duplicate. The idempotent consumer handles that.
 
-### Running more than one relay
+### Running the job on several instances
 
-As soon as the service has two instances, two relays can read the same unsent rows and publish them twice. There are two ways to prevent that, depending on whether order matters.
+As soon as the service has two instances, the job runs on both, and they can read the same unsent rows and publish them twice. There are two ways to prevent that, depending on whether order matters.
 
-**If order doesn't matter,** let the relays share the work. Postgres row locks give each one a different batch:
+**If order doesn't matter,** let the instances share the work. Postgres row locks give each one a different batch:
 
 ```sql
 select id, event_id, order_id, payload
@@ -212,9 +212,9 @@ limit :batchSize
 for update skip locked
 ```
 
-The trade-off is that one relay can publish a later event for an order while another is still working on an earlier one.
+The trade-off is that one instance can publish a later event for an order while another is still working on an earlier one.
 
-**If order matters,** allow only one relay to run at a time. A nice library I use when dealing with locks is [ShedLock](https://github.com/lukas-krecan/ShedLock). It makes sure a scheduled method runs on one instance at a time, using a small table in the database you already have:
+**If order matters,** allow the job to run on only one instance at a time. A nice library I use when dealing with locks is [ShedLock](https://github.com/lukas-krecan/ShedLock). It takes care of exactly that for scheduled methods, using a small table in the database you already have:
 
 ```java
 @Configuration
@@ -233,22 +233,22 @@ class SchedulingConfig {
 }
 ```
 
-Move the schedule out of the relay and into its own class, so that the lock surrounds the transaction:
+Keep the scheduled job and the publishing code in separate classes, so that the lock surrounds the transaction:
 
 ```java
 @Component
-public class OutboxSchedule {
+public class OutboxJob {
 
-    private final OutboxRelay relay;
+    private final OutboxPublisher publisher;
 
-    public OutboxSchedule(OutboxRelay relay) {
-        this.relay = relay;
+    public OutboxJob(OutboxPublisher publisher) {
+        this.publisher = publisher;
     }
 
     @Scheduled(fixedDelay = 1000)
-    @SchedulerLock(name = "outbox-relay", lockAtMostFor = "PT2M")
+    @SchedulerLock(name = "outbox-job", lockAtMostFor = "PT2M")
     public void run() {
-        relay.publishPending(); // the @Transactional method
+        publisher.publishPending(); // the @Transactional method
     }
 }
 ```
@@ -286,7 +286,7 @@ Delivery guarantees describe how often a message arrives. What usually matters t
 | At least once | Not lost, may be repeated      | Commit the offset after processing               |
 | Exactly once  | Takes effect once              | Kafka transactions, for flows that stay in Kafka |
 
-Kafka transactions cover reading from Kafka, processing, and writing back to Kafka. They don't extend to an external database. An outbox relay can always crash after Kafka acknowledges a record and before the row is marked as sent, so on its own the outbox gives at-least-once delivery.
+Kafka transactions cover reading from Kafka, processing, and writing back to Kafka. They don't extend to an external database. The outbox job can always crash after Kafka acknowledges a record and before the row is marked as sent, so on its own the outbox gives at-least-once delivery.
 
 Combined with an idempotent consumer, the result is an <mark>exactly-once effect</mark>: the event may arrive twice, but the database changes once.
 
@@ -299,6 +299,6 @@ That holds for changes inside the consumer's own transaction. Sending an email o
 - The DLT handler can't republish to its own topic, and someone is alerted when records arrive.
 - Every consumer can process the same event twice, and its deduplication shares a transaction with its work.
 - Events are written to an outbox in the same transaction as the data they describe.
-- Producer timeouts are set on purpose, and the relay is safe with several instances.
+- Producer timeouts are set on purpose, and the outbox job is safe with several instances.
 - The partition key reflects what has to stay in order.
 - Each failure path has been tested by stopping the broker, stopping the database and sending an event twice.

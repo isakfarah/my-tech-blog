@@ -1,7 +1,7 @@
 import { Area, Arrow, Box, Drawing, Label } from "./diagram";
 
 const FLOW_LABEL =
-  "The order service saves the order and its event in one transaction. A relay sends the event to the orders topic in Kafka. The consumer checks the event ID, skips duplicates, and creates the invoice.";
+  "The order service saves the order and its event in one transaction. An outbox job sends the event to the orders topic in Kafka. The consumer checks the event ID, skips duplicates, and creates the invoice.";
 
 function OrderService({ w }: { w: number }) {
   const inner = w - 28;
@@ -13,7 +13,7 @@ function OrderService({ w }: { w: number }) {
       <Arrow d={`M${mid} 90V113`} />
       <Box x={14} y={114} w={inner} kind="key" title="2. Save order + event" note="one database transaction" />
       <Arrow d={`M${mid} 166V189`} />
-      <Box x={14} y={190} w={inner} title="3. Relay sends the event" note="then marks it as sent" />
+      <Box x={14} y={190} w={inner} title="3. Outbox job sends it" note="runs in the background" />
     </>
   );
 }
@@ -168,7 +168,7 @@ export function OutboxCompare() {
             id="outbox"
             width={330}
             height={346}
-            label="The order service writes the order and the event to two Postgres tables in one transaction. A relay reads the outbox table and sends to Kafka, trying again until it succeeds."
+            label="The order service writes the order and the event to two Postgres tables in one transaction. An outbox job reads the outbox table and sends to Kafka, trying again until it succeeds."
           >
             <Box x={65} y={1} w={200} title="Order service" note="writes once" />
             <Arrow d="M165 53V81" />
@@ -176,7 +176,7 @@ export function OutboxCompare() {
             <Box x={14} y={120} w={144} title="orders" note="table" />
             <Box x={172} y={120} w={144} title="outbox_events" note="table" />
             <Arrow d="M244 172V215" />
-            <Box x={172} y={216} w={144} title="Relay" note="retries until sent" />
+            <Box x={172} y={216} w={144} title="Outbox job" note="retries until sent" />
             <Arrow d="M244 268V292" />
             <Box x={172} y={293} w={144} kind="kafka" title="Kafka" note="event arrives" />
           </Drawing>
