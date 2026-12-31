@@ -1,0 +1,235 @@
+---
+title: "Designing Kafka Consumers and Producers for Failure"
+date: "2026-12-31"
+description: "How retries, dead letter topics, idempotent consumers and the outbox pattern fit together, with Spring Boot examples and the trade-offs behind each one."
+category: "tech"
+tags: ["tech", "kafka", "distributed-systems"]
+---
+
+Publishing an event to Kafka takes one line of code. Most of the engineering goes into what happens when something breaks: a consumer throws halfway through its work, a database times out, or the brokers are unreachable just as a transaction commits.
+
+This article follows a single event from an order service to a downstream consumer and looks at each place it can be lost, duplicated or stuck. The examples use Spring Boot, Spring Kafka 4 and Postgres, but the patterns apply to any stack.
+
+<EventFlow />
+
+The two highlighted steps carry most of the weight. The outbox makes sure an event is never lost, and the event ID check makes duplicates harmless.
+
+## Two kinds of failure
+
+Before choosing a retry strategy, separate failures by whether trying again can help.
+
+- **Transient failures** resolve on their own: a connection timeout, a deadlock, a dependency that is restarting. Retry these, with a delay between attempts.
+- **Permanent failures** give the same result every time: a payload that can't be deserialized, a violated business rule, a bug. Retrying them only delays the messages behind them.
+
+Permanent failures belong in a **dead letter topic** (DLT), a separate topic where failed records wait to be inspected and replayed. Transient failures end up there too once their retries run out.
+
+## Blocking and non-blocking retries
+
+Spring Kafka supports two retry models. The choice comes down to whether ordering or throughput matters more.
+
+|                             | `DefaultErrorHandler`          | `@RetryableTopic`          |
+| --------------------------- | ------------------------------ | -------------------------- |
+| Where the record waits      | In the original partition      | In separate retry topics   |
+| Later records in partition  | Blocked until it's resolved    | Keep flowing               |
+| Ordering                    | Preserved while retrying       | Not guaranteed             |
+| Good fit for                | Short delays, ordered streams  | Long delays, independent events |
+
+With `DefaultErrorHandler`, the defaults deserve attention. It makes ten attempts with no delay between them, then logs the record and moves on. Nothing reaches a DLT unless you configure a recoverer:
+
+```java
+@Bean
+DefaultErrorHandler errorHandler(KafkaTemplate<Object, Object> template) {
+    var recoverer = new DeadLetterPublishingRecoverer(template);
+    return new DefaultErrorHandler(recoverer, new FixedBackOff(1000L, 2L));
+}
+```
+
+Keep each delay well below `max.poll.interval.ms` (five minutes by default). A consumer that takes longer than that between polls is removed from the group, which triggers a rebalance.
+
+For longer delays, non-blocking retries move the record out of the way:
+
+```java
+@RetryableTopic(
+        attempts = "4",
+        backOff = @BackOff(delay = 2000, multiplier = 3.0),
+        dltStrategy = DltStrategy.FAIL_ON_ERROR
+)
+@KafkaListener(topics = "orders")
+public void onOrderPlaced(OrderPlaced event) {
+    // ...
+}
+```
+
+`attempts` includes the first delivery, so this configuration retries three times, after 2, 6 and 18 seconds. Deserialization and message conversion errors skip the retries and go straight to the DLT. In Spring Kafka 3, the attribute and annotation are spelled `backoff` and `@Backoff`.
+
+## Handle failures in the DLT handler
+
+A DLT handler often writes the failed record to a table or raises an alert, and that code can fail as well. By default, Spring Kafka then publishes the record back to the same DLT. If the handler has a permanent fault, such as a broken SQL statement, the record loops with no delay, adding a new copy each time around. The exception headers on each copy describe the latest failure, which hides the original cause.
+
+Two precautions prevent this:
+
+- **Set `DltStrategy.FAIL_ON_ERROR`**, so that a failing handler ends processing instead of republishing the record.
+- **Log the record's key, topic, offset and original exception before doing anything else.** If the database is what failed, the log is the only trace left.
+
+A DLT also needs an owner. Alert when records arrive, and have a tested way to replay them. Replaying is only safe if consumers can handle the same event twice.
+
+## Make consumers idempotent
+
+A retry runs the whole listener again, not only the line that failed. Kafka also redelivers records after a crash or rebalance if the work finished before the offset was committed. A consumer therefore has to be **idempotent**: processing an event twice must leave the same result as processing it once.
+
+Some operations are naturally idempotent, such as setting an order's status to `PAID`. For the rest, record which events have been handled:
+
+```sql
+create table processed_events (
+    consumer     text        not null,
+    event_id     uuid        not null,
+    processed_at timestamptz not null default now(),
+    primary key (consumer, event_id)
+);
+```
+
+The listener claims the event ID and does its work in the same database transaction:
+
+```java
+@Transactional
+@KafkaListener(topics = "orders", groupId = "invoicing")
+public void onOrderPlaced(OrderPlaced event,
+                          @Header("event-id") String eventId) {
+    int claimed = jdbcClient.sql("""
+                    insert into processed_events (consumer, event_id)
+                    values ('invoicing', :eventId)
+                    on conflict do nothing
+                    """)
+            .param("eventId", UUID.fromString(eventId))
+            .update();
+
+    if (claimed == 0) {
+        log.info("Event {} already processed, skipping", eventId);
+        return;
+    }
+
+    invoices.createFor(event);
+}
+```
+
+Three details make this work:
+
+- **The transaction covers both writes.** If the work fails, the claim rolls back and a retry can proceed. Without the transaction, the claim survives, the retry is skipped as a duplicate, and the event is silently lost. It never reaches the DLT, because skipping looks like success.
+- **The key identifies the event, not the entity.** One order produces many events, and only a repeat of the same one should be skipped.
+- **The table needs a retention policy.** Keep IDs for at least as long as an event could be redelivered or replayed.
+
+## Publish through an outbox
+
+The producer has a different problem. An order service has to save an order in Postgres and publish an event to Kafka, and a database transaction covers only the first of those. This is the **dual write** problem:
+
+- If the commit succeeds and the send fails, the order exists but nobody hears about it.
+- If the send succeeds and the commit fails, consumers act on an order that doesn't exist.
+
+The **transactional outbox** replaces the two writes with one transaction. The service saves the order and inserts the event into an outbox table in the same database:
+
+```sql
+create table outbox_events (
+    id         bigint generated always as identity primary key,
+    event_id   uuid        not null unique,
+    order_id   text        not null,
+    payload    text        not null,
+    created_at timestamptz not null default now(),
+    sent_at    timestamptz
+);
+
+create index outbox_unsent on outbox_events (id) where sent_at is null;
+```
+
+A separate relay publishes the pending rows and marks each one as sent only after Kafka has acknowledged it:
+
+```java
+@Scheduled(fixedDelay = 1000)
+@Transactional
+public void publishPending() {
+    for (var row : outbox.lockUnsent(100)) {
+        var message = new ProducerRecord<>("orders", row.orderId(), row.payload());
+        message.headers().add("event-id",
+                row.eventId().toString().getBytes(StandardCharsets.UTF_8));
+        try {
+            kafkaTemplate.send(message).join();
+        } catch (RuntimeException e) {
+            log.error("Could not publish event {}", row.eventId(), e);
+            return; // stop here so later events don't overtake this one
+        }
+        outbox.markSent(row.id());
+    }
+}
+```
+
+Waiting for each acknowledgement limits throughput, but it keeps the ordering simple and never slows down a user request. When polling isn't enough, change data capture with a tool such as Debezium can read the outbox from the database's write-ahead log instead.
+
+### Fail fast when Kafka is down
+
+With default settings, `send()` can block for 60 seconds while it waits for broker metadata, and a record already handed to the producer has 120 seconds to be delivered. For a relay holding a database transaction open, that's a long time. Tighter limits help:
+
+```yaml
+spring:
+  kafka:
+    producer:
+      properties:
+        max.block.ms: 10000
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 10000
+```
+
+`delivery.timeout.ms` has to be at least the sum of `request.timeout.ms` and `linger.ms`. A timeout doesn't prove that the record wasn't written, so the next attempt may create a duplicate. The idempotent consumer handles that.
+
+### Running more than one relay
+
+As soon as the service has two instances, two relays can read the same unsent rows and publish them twice. Row locks prevent that:
+
+```sql
+select id, event_id, order_id, payload
+from outbox_events
+where sent_at is null
+order by id
+limit :batchSize
+for update skip locked
+```
+
+`skip locked` lets each instance take a different batch, but it gives up ordering: one relay can publish a later event for an order while another is still working on an earlier one. If order matters, let only one relay run at a time, for example with a Postgres advisory lock.
+
+### Events that can never be sent
+
+Stopping at the first failure protects ordering, but a single unsendable event then blocks everything behind it. A simple attempt limit isn't enough, because a long broker outage would use up the attempts of perfectly good events. Classify the error first:
+
+- **Kafka is unavailable:** pause and try again later, without counting the attempt.
+- **The event is at fault**, for example because it's too large or can't be serialized: count the attempt, then set the event aside and raise an alert.
+
+## Choose the partition key deliberately
+
+Kafka guarantees order only within a partition, and by default the record key decides the partition. Using a random event ID as the key spreads events for the same order across partitions, so `OrderCancelled` may be processed before `OrderPlaced`.
+
+Use the ID of the entity whose events must stay in order, and carry the event ID in a header, as in the examples above. Adding partitions later changes which partition a key maps to, so plan the partition count early for topics that depend on ordering.
+
+## What exactly-once really means
+
+Delivery guarantees describe how often a message arrives. What usually matters to a business is the effect: how often something changes as a result.
+
+| Guarantee     | Meaning                        | How it's achieved                                |
+| ------------- | ------------------------------ | ------------------------------------------------ |
+| At most once  | May be lost, never repeated    | Commit the offset before processing              |
+| At least once | Not lost, may be repeated      | Commit the offset after processing               |
+| Exactly once  | Takes effect once              | Kafka transactions, for flows that stay in Kafka |
+
+Kafka transactions cover reading from Kafka, processing, and writing back to Kafka. They don't extend to an external database. An outbox relay can always crash after Kafka acknowledges a record and before the row is marked as sent, so on its own the outbox gives at-least-once delivery.
+
+Combined with an idempotent consumer, the result is an **exactly-once effect**: the event may arrive twice, but the database changes once.
+
+That holds for changes inside the consumer's own transaction. Sending an email or charging a card can't be rolled back, so pass the event ID to the external service as an idempotency key if it supports one.
+
+## Checklist
+
+- Transient errors are retried with a delay, and permanent errors go straight to the DLT.
+- The retry model matches the ordering requirements of the topic.
+- The DLT handler can't republish to its own topic, and someone is alerted when records arrive.
+- Every consumer can process the same event twice, and its deduplication shares a transaction with its work.
+- Events are written to an outbox in the same transaction as the data they describe.
+- Producer timeouts are set on purpose, and the relay is safe with several instances.
+- The partition key reflects what has to stay in order.
+- Each failure path has been tested by stopping the broker, stopping the database and sending an event twice.

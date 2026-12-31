@@ -11,6 +11,7 @@ import {
 } from "../../../../lib/mdx";
 import { headingsPlugin, type Heading } from "../../../../lib/headings";
 import { Toc } from "@/app/components/toc";
+import { EventFlow } from "@/app/components/mdx/event-flow";
 import { Pre } from "@/app/components/mdx/code-block";
 
 export function generateStaticParams() {
@@ -58,7 +59,7 @@ export default async function PostPage({
   const headings: Heading[] = [];
   const { content: mdxContent } = await compileMDX({
     source: content,
-    components: { pre: Pre },
+    components: { pre: Pre, EventFlow },
     options: {
       mdxOptions: {
         remarkPlugins: [remarkGfm],
