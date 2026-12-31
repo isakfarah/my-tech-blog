@@ -58,7 +58,9 @@ export function getAllPostsMetadata(): PostMetadata[] {
       const { data, content } = matter(raw);
       return toMetadata(slug, data, content);
     })
-    .sort((a, b) => (a.date < b.date ? 1 : -1));
+    .sort(
+      (a, b) => b.date.localeCompare(a.date) || b.slug.localeCompare(a.slug)
+    );
 }
 
 export async function getPostBySlug(slug: string) {

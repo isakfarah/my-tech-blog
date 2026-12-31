@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllPostsMetadata, getAllTags } from "../../../../lib/mdx";
 import { PostList } from "../../components/post-list";
-import { Sidebar } from "../../components/sidebar";
 
 export function generateStaticParams() {
   return getAllTags().map(({ tag }) => ({ tag }));
@@ -27,25 +26,17 @@ export default async function TagPage({
   if (posts.length === 0) notFound();
 
   return (
-    <div className="cols">
-      <div className="main">
-        <header className="page-header">
-          <Link href="/tags" className="back">
-            ← all tags
+    <>
+      <header className="page-header">
+        <h1>#{tag}</h1>
+        <p>
+          {posts.length} {posts.length === 1 ? "post" : "posts"}.{" "}
+          <Link href="/tags" className="link">
+            All tags
           </Link>
-          <h1>
-            <span>
-              <span className="hash">#</span>
-              {tag}
-            </span>
-            <span className="count">
-              {posts.length} {posts.length === 1 ? "entry" : "entries"}
-            </span>
-          </h1>
-        </header>
-        <PostList posts={posts} />
-      </div>
-      <Sidebar />
-    </div>
+        </p>
+      </header>
+      <PostList posts={posts} />
+    </>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SunMoon } from "lucide-react";
 import { useTheme } from "next-themes";
 
 export function ThemeToggle() {
@@ -19,7 +20,7 @@ export function ThemeToggle() {
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-label="Toggle color theme"
     >
-      <span aria-hidden>◐</span>
+      <SunMoon aria-hidden className="h-4 w-4" />
       <span>{mounted ? (isDark ? "dark" : "light") : "theme"}</span>
     </button>
   );

@@ -1,8 +1,24 @@
 import type { Metadata } from "next";
+import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "./components/theme-provider";
 import { Navbar } from "./components/navbar";
-import { ThemeToggle } from "./components/theme-toggle";
+
+const archivo = Archivo({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-archivo",
+});
+const plexSans = IBM_Plex_Sans({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-plex-sans",
+});
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  variable: "--font-plex-mono",
+});
 
 const siteUrl = "https://isakfarah.xyz";
 const siteName = "Unoptimized";
@@ -17,7 +33,10 @@ export const metadata: Metadata = {
   },
   description,
   authors: [{ name: "Isak Farah", url: siteUrl }],
-  alternates: { canonical: "/" },
+  alternates: {
+    canonical: "/",
+    types: { "application/rss+xml": "/feed.xml" },
+  },
   openGraph: {
     type: "website",
     url: "/",
@@ -41,14 +60,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${archivo.variable} ${plexSans.variable} ${plexMono.variable}`}
+      suppressHydrationWarning
+    >
       <body>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <div className="shell">
+            <a href="#main" className="skip-link">
+              Skip to content
+            </a>
             <Navbar />
-            <main>{children}</main>
+            <main id="main">{children}</main>
             <footer className="site-footer">
-              <span>© {currentYear} Unoptimized / built for the long run</span>
+              <span>© {currentYear} Isak Farah</span>
               <div className="footer-end">
                 <a
                   href="https://github.com/kianfarah"
@@ -64,7 +90,7 @@ export default function RootLayout({
                 >
                   Strava
                 </a>
-                <ThemeToggle />
+                <a href="/feed.xml">RSS</a>
               </div>
             </footer>
           </div>
