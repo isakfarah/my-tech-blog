@@ -1,7 +1,7 @@
 /** The main running goal, as a race bib. Keep in step with home and About. */
 export function RaceBib() {
   return (
-    <div className="bib">
+    <a href="#road-to-113" className="bib" title="See the training log">
       <span className="pin" />
       <span className="pin" />
       <span className="pin" />
@@ -12,6 +12,6 @@ export function RaceBib() {
         <b>Half marathon</b>
         <b>Isak Farah</b>
       </p>
-    </div>
+    </a>
   );
 }
