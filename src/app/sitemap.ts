@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: siteUrl, lastModified: latest },
     { url: `${siteUrl}/about` },
+    { url: `${siteUrl}/running` },
     { url: `${siteUrl}/archive`, lastModified: latest },
     { url: `${siteUrl}/tags`, lastModified: latest },
     ...getAllTags(posts).map(({ tag }) => ({ url: `${siteUrl}/tags/${tag}` })),

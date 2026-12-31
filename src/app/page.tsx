@@ -1,81 +1,105 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { getAllPostsMetadata } from "../../lib/mdx";
+import { getTraining } from "../../lib/training";
+import { FailurePath } from "./components/failure-path";
 import { PostList } from "./components/post-list";
 import { RaceBib } from "./components/race-bib";
-import { TrainingLog } from "./components/training-log";
 
-const RECENT_POSTS = 6;
+const RECENT_POSTS = 5;
 
 export default function Home() {
-  const posts = getAllPostsMetadata();
+  const { race } = getTraining();
+  const engineering = getAllPostsMetadata().filter(
+    (post) => post.category !== "running",
+  );
 
   return (
     <>
       <section className="hero">
-        <div>
-          <h1>
-            Built for the <span className="marker">long run</span>
-          </h1>
-          <p className="lead">
-            Hi <span aria-hidden="true">👋</span> I’m Isak, a senior software
-            engineer, consultant and long-distance runner.
-          </p>
-          <p className="detail">
-            I write about distributed systems, Kafka, and endurance, with a
-            bias towards resilience, context, and long-term thinking.
-          </p>
-          <div className="hero-links">
-            <Link href="/about" className="link">
-              More about me
+        <h1>
+          Built for the <span className="marker">long run</span>
+        </h1>
+        <p className="lead">
+          Hi <span aria-hidden="true" className="wave">👋</span> I’m Isak. I
+          build and explore backend systems, with a particular interest in
+          distributed systems, event-driven architecture and the engineering
+          trade-offs behind reliable software.
+        </p>
+        <p className="detail">
+          Writing about Java, Spring Boot, Kafka and the things I learn along
+          the way.
+        </p>
+        <div className="hero-links">
+          <Link href="/about" className="link">
+            More about me
+          </Link>
+        </div>
+      </section>
+
+      <section className="desk">
+        <div className="desk-intro">
+          <div>
+            <p className="eyebrow">Where systems break</p>
+            <h2>At the desk</h2>
+            <p>
+              I’m a senior software engineer and consultant with 5+ years of
+              experience. What interests me most is what happens after the
+              deploy: when systems fail, retry and have to recover.
+            </p>
+            <Link href="/tags/tech" className="link">
+              All engineering posts
             </Link>
-            <a
-              href="https://www.strava.com/athletes/142589576"
-              data-umami-event="Strava link"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link"
-            >
-              Follow my training
-            </a>
           </div>
+          <FailurePath />
         </div>
-        <RaceBib />
+        <PostList posts={engineering.slice(0, RECENT_POSTS)} />
       </section>
 
-      <section>
-        <div className="section-head">
-          <h2>Latest posts</h2>
-          <Link href="/archive" className="link">
-            All posts
-          </Link>
-        </div>
-        <PostList posts={posts.slice(0, RECENT_POSTS)} />
-      </section>
-
-      <TrainingLog />
-
-      <div className="pair">
+      <div className="beyond">
         <section>
-          <h2>At the desk</h2>
-          <p>
-            5+ years of building backend systems, and a soft spot for Kafka and
-            distributed systems. I’m interested in what happens over time, when
-            abstractions leak and assumptions break.
-          </p>
-          <Link href="/tags/tech" className="link">
-            Read about tech
-          </Link>
+          <p className="eyebrow">Where I break it down</p>
+          <h2>What I’m building</h2>
+          <a
+            href="https://github.com/kianfarah/spring-crash-course"
+            data-umami-event="Spring crash course link"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="project"
+          >
+            <span className="cover" aria-hidden>
+              <span>Spring Boot crash course</span>
+              <i>2 h</i>
+            </span>
+            <span className="project-text">
+              <b>Spring Boot crash course</b>
+              <span>
+                A two-hour, hands-on introduction for Java developers, one git
+                branch per step.
+              </span>
+            </span>
+            <ArrowUpRight aria-hidden size={20} />
+          </a>
         </section>
-        <section>
-          <h2>On the road</h2>
-          <p>
-            The A-goal is a 1:13 half marathon. A sub-35 10k is still on too,
-            after a 35:31 without training specifically for it. Consistency
-            beats intensity.
-          </p>
-          <Link href="/tags/running" className="link">
-            Read about running
-          </Link>
+
+        <section className="away">
+          <div>
+            <p className="eyebrow">Where legs break</p>
+            <h2>After hours</h2>
+            <p>
+              I run long distances.
+              {race && (
+                <>
+                  {" "}
+                  I’m training for the {race.name}, where the goal is 1:13.
+                </>
+              )}
+            </p>
+            <Link href="/running" className="link">
+              See my training
+            </Link>
+          </div>
+          <RaceBib />
         </section>
       </div>
     </>

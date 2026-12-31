@@ -11,7 +11,7 @@ export function TrainingLog() {
   const max = Math.max(...weeks.map((w) => w.km));
 
   return (
-    <section id="road-to-113" className="training">
+    <section className="training">
       <div className="training-text">
         <h2>Road to 1:13</h2>
         <p>
