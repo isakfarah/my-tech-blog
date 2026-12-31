@@ -47,7 +47,7 @@ export default function AboutPage() {
               label="LinkedIn"
             />
             <SocialLink
-              href="https://www.instagram.com/isak_isrunning/"
+              href="https://www.instagram.com/runwithisak/"
               icon={<SiInstagram />}
               label="Instagram"
             />
