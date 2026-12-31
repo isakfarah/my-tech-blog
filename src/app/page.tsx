@@ -65,9 +65,9 @@ export default function Home() {
         <section>
           <h2>On the road</h2>
           <p>
-            Consistency beats intensity, and recovery is part of progress.
-            Running has shaped how I think about systems more than any book or
-            framework.
+            The A-goal is a 1:13 half marathon. A sub-35 10k is still on too,
+            after a 35:31 without training specifically for it. Consistency
+            beats intensity.
           </p>
           <Link href="/tags/running" className="link">
             Read about running

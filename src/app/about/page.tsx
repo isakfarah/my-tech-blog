@@ -108,9 +108,10 @@ export default function AboutPage() {
           from time spent moving slowly and thinking deeply.
         </p>
         <p className="note">
-          Currently, training for a sub-35 min 10k. Running provides the
-          discipline and mental clarity needed to solve complex architectural
-          problems.
+          My A-goal is a 1:13 half marathon. A sub-35 min 10k is still on too:
+          I ran 35:31 without training specifically for it. Running provides
+          the discipline and mental clarity needed to solve complex
+          architectural problems.
         </p>
         <h2>The Mission</h2>
         <p>
