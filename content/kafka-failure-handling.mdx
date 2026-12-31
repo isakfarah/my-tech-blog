@@ -214,7 +214,7 @@ for update skip locked
 
 The trade-off is that one relay can publish a later event for an order while another is still working on an earlier one.
 
-**If order matters,** allow only one relay to run at a time. You don't have to build that lock yourself. [ShedLock](https://github.com/lukas-krecan/ShedLock) makes sure a scheduled method runs on one instance at a time, using a small table in the database you already have:
+**If order matters,** allow only one relay to run at a time. A nice library I use when dealing with locks is [ShedLock](https://github.com/lukas-krecan/ShedLock). It makes sure a scheduled method runs on one instance at a time, using a small table in the database you already have:
 
 ```java
 @Configuration
@@ -259,19 +259,7 @@ With `@SchedulerLock` and `@Transactional` on the same method, the lock may be r
 
 </Callout>
 
-### Libraries worth knowing
-
-Locking and outbox handling are solved problems, so check what already exists before writing your own:
-
-| Library | What it gives you | Good fit for |
-| ------- | ----------------- | ------------ |
-| [ShedLock](https://github.com/lukas-krecan/ShedLock) | One run of a scheduled job at a time, backed by JDBC, Redis and others | Outbox relays and cleanup jobs |
-| [Spring Integration](https://docs.spring.io/spring-integration/reference/jdbc/lock-registry.html) `JdbcLockRegistry` | Locks by key, with the standard Java `Lock` interface | Guarding one order or customer across instances |
-| [Redisson](https://redisson.pro/docs/) | Distributed locks and semaphores on Redis | Teams that already run Redis |
-| [Spring Modulith](https://docs.spring.io/spring-modulith/reference/events.html) | Stores events with your data and can publish them to Kafka | A ready-made outbox in a Spring Boot app |
-| [Debezium](https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html) outbox event router | Reads the outbox from the database log | High volume, or many services sharing one approach |
-
-Locks from ShedLock, `JdbcLockRegistry` and Redisson are normally leases with a time limit. If an instance pauses for longer than its lease, a second one can take over while the first is still running. <mark>A lock reduces duplicates, but only an idempotent consumer makes them safe.</mark>
+The lock also has a time limit, set by `lockAtMostFor`. If a run takes longer than that, a second instance can start while the first is still working. <mark>A lock reduces duplicates, but only an idempotent consumer makes them safe.</mark>
 
 ### Events that can never be sent
 

@@ -17,6 +17,7 @@ import {
   OutboxCompare,
   RetryFlow,
 } from "@/app/components/mdx/kafka-diagrams";
+import { PostLink } from "@/app/components/mdx/post-link";
 import { Pre } from "@/app/components/mdx/code-block";
 
 export function generateStaticParams() {
@@ -64,7 +65,14 @@ export default async function PostPage({
   const headings: Heading[] = [];
   const { content: mdxContent } = await compileMDX({
     source: content,
-    components: { pre: Pre, Callout, EventFlow, OutboxCompare, RetryFlow },
+    components: {
+      a: PostLink,
+      pre: Pre,
+      Callout,
+      EventFlow,
+      OutboxCompare,
+      RetryFlow,
+    },
     options: {
       mdxOptions: {
         remarkPlugins: [remarkGfm],
