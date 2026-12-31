@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "./components/theme-provider";
@@ -79,6 +80,7 @@ export default function RootLayout({
               <div className="footer-end">
                 <a
                   href="https://github.com/kianfarah"
+                  data-umami-event="GitHub link"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -86,6 +88,7 @@ export default function RootLayout({
                 </a>
                 <a
                   href="https://www.strava.com/athletes/142589576"
+                  data-umami-event="Strava link"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -96,6 +99,14 @@ export default function RootLayout({
             </footer>
           </div>
         </ThemeProvider>
+        {/* Cookie-free visitor stats. Only counts the live domain, and ignores
+            jumps to headings within a page. */}
+        <Script
+          src="https://cloud.umami.is/script.js"
+          data-website-id="eeaae0eb-5827-44af-aeaf-a2dbf7c3dce5"
+          data-domains="isakfarah.xyz"
+          data-exclude-hash="true"
+        />
       </body>
     </html>
   );

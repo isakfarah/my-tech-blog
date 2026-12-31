@@ -29,6 +29,7 @@ export default function Home() {
             </Link>
             <a
               href="https://www.strava.com/athletes/142589576"
+              data-umami-event="Strava link"
               target="_blank"
               rel="noopener noreferrer"
               className="link"
