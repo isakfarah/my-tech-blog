@@ -11,7 +11,12 @@ import {
 } from "../../../../lib/mdx";
 import { headingsPlugin, type Heading } from "../../../../lib/headings";
 import { Toc } from "@/app/components/toc";
-import { EventFlow } from "@/app/components/mdx/event-flow";
+import { Callout } from "@/app/components/mdx/callout";
+import {
+  EventFlow,
+  OutboxCompare,
+  RetryFlow,
+} from "@/app/components/mdx/kafka-diagrams";
 import { Pre } from "@/app/components/mdx/code-block";
 
 export function generateStaticParams() {
@@ -59,7 +64,7 @@ export default async function PostPage({
   const headings: Heading[] = [];
   const { content: mdxContent } = await compileMDX({
     source: content,
-    components: { pre: Pre, EventFlow },
+    components: { pre: Pre, Callout, EventFlow, OutboxCompare, RetryFlow },
     options: {
       mdxOptions: {
         remarkPlugins: [remarkGfm],

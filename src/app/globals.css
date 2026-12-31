@@ -26,6 +26,12 @@
   --accent: #9a6700;
   --on-accent: #ffffff;
   --mdx-yellow: #fcb32c;
+  --mark: #ffe3a6;
+  --line: #b9b7b0;
+  --blue: #2f6fb5;
+  --blue-soft: #e3eefa;
+  --red: #b3372b;
+  --red-soft: #fbe9e6;
 
   --fs-sm: 0.875rem;
   --fs: 1.125rem;
@@ -59,6 +65,12 @@
   --hair-faint: rgba(255, 255, 255, 0.022);
   --code-bg: rgba(255, 255, 255, 0.06);
   --accent: #fcb32c;
+  --mark: #5a4212;
+  --line: #57565a;
+  --blue: #7db4ec;
+  --blue-soft: #1d3147;
+  --red: #ff9a8c;
+  --red-soft: #3f2320;
   --on-accent: #17150f;
 
   /* Syntax colours (GitHub dark) */
@@ -692,79 +704,125 @@ a:hover {
   color: var(--head);
 }
 
-/* Event flow diagram (Kafka post) */
-.flow {
+/* Highlighter for key phrases, callout for things that cause real damage */
+.prose mark {
+  padding: 0.05em 0.25em;
+  border-radius: var(--r-sm);
+  background: var(--mark);
+  color: var(--head);
+  font-weight: 600;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.callout {
+  padding: 1rem 1.25rem;
+  border-radius: var(--r);
+  background: var(--red-soft);
+}
+.callout-title {
+  font-weight: 700;
+  color: var(--red);
+}
+.callout > * + * {
+  margin-top: 0.35em;
+}
+
+/* Diagrams: yellow for the key step, blue for Kafka, red for failure */
+.diagram {
   margin-block: 2em;
+}
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--sans);
+}
+.diagram figcaption {
+  margin-top: 0.875rem;
   font-size: var(--fs-sm);
-  line-height: 1.4;
-}
-.flow-lane {
-  padding: 0.875rem 0 1.125rem;
-  border-top: 1px solid var(--hair2);
-}
-.flow-name {
-  margin-bottom: 0.625rem;
   color: var(--muted);
 }
-.prose .flow ol {
+.d-narrow {
+  max-width: 24rem;
+  margin-inline: auto;
+}
+.diagram .d-wide {
+  display: none;
+}
+@media (min-width: 44rem) {
+  .diagram .d-wide {
+    display: block;
+  }
+  .diagram .d-narrow {
+    display: none;
+  }
+}
+.d-compare {
   display: grid;
-  gap: 1.75rem;
-  padding: 0;
-  list-style: none;
+  gap: 2rem 1.75rem;
 }
-.prose .flow li {
-  position: relative;
-  margin: 0;
-  padding: 0.75rem 0.875rem;
-  border: 1px solid var(--hair2);
-  border-radius: var(--r);
-  background: var(--panel);
+@media (min-width: 44rem) {
+  .d-compare {
+    grid-template-columns: 1fr 1fr;
+  }
 }
-.flow b {
-  display: block;
+.d-compare p {
+  margin-bottom: 0.75rem;
+  font-weight: 600;
   color: var(--head);
 }
-.flow-note {
-  font: 400 0.8125rem/1.4 var(--mono);
-  color: var(--muted);
-  overflow-wrap: anywhere;
+.d-box rect {
+  fill: var(--panel);
+  stroke: var(--line);
 }
-.prose .flow li[data-key] {
-  border-color: #fcb32c;
-  background: #fcb32c;
+.d-box text {
+  text-anchor: middle;
 }
-.flow li[data-key] > * {
-  color: #17150f;
+.d-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  fill: var(--head);
 }
-.flow-key {
-  display: block;
-  margin-bottom: 0.125rem;
-  font-size: 0.8125rem;
+.d-note {
+  font-size: 12.5px;
+  fill: var(--fg);
 }
-/* Arrow from the previous step: down on phones, right on wider screens */
-.flow li + li::before {
-  content: "";
-  position: absolute;
-  top: -1.25rem;
-  left: 1.25rem;
-  width: 0.5rem;
-  height: 0.5rem;
-  border: solid var(--muted);
-  border-width: 0 2px 2px 0;
-  rotate: 45deg;
+.d-area rect {
+  fill: var(--hair-faint);
+  stroke: var(--hair2);
 }
-@media (min-width: 40rem) {
-  .prose .flow ol {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .flow li + li::before {
-    top: calc(50% - 0.25rem);
-    left: -1.25rem;
-    rotate: -45deg;
-  }
+.d-area text {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--muted);
 }
-.flow figcaption {
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--hair2);
-  color: var(--muted);
+.d-label {
+  font-size: 12.5px;
+  fill: var(--fg);
+}
+.d-area.d-key > text {
+  fill: var(--head);
+}
+.d-key rect {
+  fill: var(--mark);
+  stroke: var(--mdx-yellow);
+}
+.d-kafka rect {
+  fill: var(--blue-soft);
+  stroke: var(--blue);
+}
+.d-fail rect {
+  fill: var(--red-soft);
+  stroke: var(--red);
+}
+.d-arrow {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  marker-end: var(--arrow);
+}
+.d-arrow-fail {
+  stroke: var(--red);
+  stroke-dasharray: 5 4;
+  marker-end: var(--arrow-fail);
 }
