@@ -36,6 +36,7 @@ export default function AboutPage() {
               <a
                 key={label}
                 href={href}
+                data-umami-event={`${label} link`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
