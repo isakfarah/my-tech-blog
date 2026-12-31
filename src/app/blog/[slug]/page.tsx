@@ -9,6 +9,8 @@ import {
   getAllPostsMetadata,
   getPostBySlug,
 } from "../../../../lib/mdx";
+import { headingsPlugin, type Heading } from "../../../../lib/headings";
+import { Toc } from "@/app/components/toc";
 import { Pre } from "@/app/components/mdx/code-block";
 
 export function generateStaticParams() {
@@ -53,13 +55,17 @@ export default async function PostPage({
   const { slug } = await params;
   const { metadata, content } = await getPostBySlug(slug);
 
+  const headings: Heading[] = [];
   const { content: mdxContent } = await compileMDX({
     source: content,
     components: { pre: Pre },
     options: {
       mdxOptions: {
         remarkPlugins: [remarkGfm],
-        rehypePlugins: [rehypeHighlight],
+        rehypePlugins: [
+          [headingsPlugin, { title: metadata.title, headings }],
+          rehypeHighlight,
+        ],
       },
     },
   });
@@ -72,39 +78,45 @@ export default async function PostPage({
 
   return (
     <article className="article">
-      <header className="article-header">
-        <h1>{metadata.title}</h1>
-        <div className="article-meta">
-          <time dateTime={metadata.date}>{formatDate(metadata.date)}</time>
-          <span>{metadata.readingTime} min read</span>
-          {metadata.tags.map((tag) => (
-            <Link key={tag} href={`/tags/${tag}`} className="tag">
-              #{tag}
-            </Link>
-          ))}
-        </div>
-      </header>
-
-      <div className="prose">{mdxContent}</div>
-
-      {(newer || older) && (
-        <nav className="post-footer">
-          {older ? (
-            <Link href={`/blog/${older.slug}`}>
-              <span className="label">← Older</span>
-              <span className="t">{older.title}</span>
-            </Link>
-          ) : (
-            <span />
+      <div className="article-body">
+        <header className="article-header">
+          <h1>{metadata.title}</h1>
+          {metadata.description && (
+            <p className="standfirst">{metadata.description}</p>
           )}
-          {newer && (
-            <Link href={`/blog/${newer.slug}`} className="text-right">
-              <span className="label">Newer →</span>
-              <span className="t">{newer.title}</span>
-            </Link>
-          )}
-        </nav>
-      )}
+          <div className="meta">
+            <time dateTime={metadata.date}>{formatDate(metadata.date)}</time>
+            <span>{metadata.readingTime} min read</span>
+            {metadata.tags.map((tag) => (
+              <Link key={tag} href={`/tags/${tag}`}>
+                #{tag}
+              </Link>
+            ))}
+          </div>
+        </header>
+
+        <div className="prose">{mdxContent}</div>
+
+        {(newer || older) && (
+          <nav className="post-footer">
+            {older ? (
+              <Link href={`/blog/${older.slug}`}>
+                <span className="meta">Older</span>
+                <span className="t">{older.title}</span>
+              </Link>
+            ) : (
+              <span />
+            )}
+            {newer && (
+              <Link href={`/blog/${newer.slug}`} className="sm:text-right">
+                <span className="meta sm:justify-end">Newer</span>
+                <span className="t">{newer.title}</span>
+              </Link>
+            )}
+          </nav>
+        )}
+      </div>
+      {headings.length > 1 && <Toc headings={headings} />}
     </article>
   );
 }
