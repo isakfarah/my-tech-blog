@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { FaLinkedin } from "react-icons/fa6";
 import { SiGithub, SiInstagram, SiStrava } from "react-icons/si";
 
@@ -112,7 +113,7 @@ export default function AboutPage() {
           My A-goal is a 1:13 half marathon. A sub-35 min 10k is still on too:
           I ran 35:31 without training specifically for it. Running provides
           the discipline and mental clarity needed to solve complex
-          architectural problems.
+          architectural problems. <Link href="/running">See my training</Link>.
         </p>
         <h2>The Mission</h2>
         <p>

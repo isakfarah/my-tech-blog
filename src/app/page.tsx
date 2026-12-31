@@ -1,17 +1,17 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { getAllPostsMetadata } from "../../lib/mdx";
+import { getTraining } from "../../lib/training";
 import { FailurePath } from "./components/failure-path";
 import { PostList } from "./components/post-list";
-import { RaceBib } from "./components/race-bib";
-import { TrainingLog } from "./components/training-log";
 
 const RECENT_POSTS = 5;
-const RECENT_RUNNING_POSTS = 1;
 
 export default function Home() {
-  const posts = getAllPostsMetadata();
-  const running = posts.filter((post) => post.category === "running");
-  const engineering = posts.filter((post) => post.category !== "running");
+  const { race } = getTraining();
+  const engineering = getAllPostsMetadata().filter(
+    (post) => post.category !== "running",
+  );
 
   return (
     <>
@@ -49,32 +49,43 @@ export default function Home() {
         <PostList posts={engineering.slice(0, RECENT_POSTS)} />
       </section>
 
-      <section id="on-the-road" className="road">
-        <div className="road-head">
-          <h2>On the road</h2>
+      <div className="beyond">
+        <section>
+          <h2>What I’m building</h2>
           <a
-            href="https://www.strava.com/athletes/142589576"
-            data-umami-event="Strava link"
+            href="https://github.com/kianfarah/spring-crash-course"
+            data-umami-event="Spring crash course link"
             target="_blank"
             rel="noopener noreferrer"
-            className="link"
+            className="project"
           >
-            Follow my training
+            <span>
+              <b>Spring Boot crash course</b>
+              <span>
+                A two-hour, hands-on introduction for Java developers, one git
+                branch per step.
+              </span>
+            </span>
+            <ArrowUpRight aria-hidden size={20} />
           </a>
-        </div>
-        <div className="road-body">
-          <RaceBib />
-          <TrainingLog />
-        </div>
-        {running.slice(0, RECENT_RUNNING_POSTS).map((post) => (
-          <p key={post.slug} className="road-post">
-            From the blog:{" "}
-            <Link href={`/blog/${post.slug}`} className="link">
-              {post.title}
-            </Link>
+        </section>
+
+        <section>
+          <h2>Away from the desk</h2>
+          <p>
+            I run long distances.
+            {race && (
+              <>
+                {" "}
+                I’m training for the {race.name}, where the goal is 1:13.
+              </>
+            )}
           </p>
-        ))}
-      </section>
+          <Link href="/running" className="link">
+            See my training
+          </Link>
+        </section>
+      </div>
     </>
   );
 }

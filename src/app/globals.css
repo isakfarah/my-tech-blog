@@ -340,7 +340,9 @@ a:hover {
 
 /* Engineering comes first and takes the most room */
 .desk h2,
-.road h2 {
+.beyond h2,
+.training h2,
+.running-posts h2 {
   font: 750 1.875rem / 1.2 var(--display);
   letter-spacing: -0.02em;
   color: var(--head);
@@ -364,76 +366,90 @@ a:hover {
   max-width: 28rem;
 }
 
-/* Running is one compact panel at the end */
-.road {
-  margin-top: 5rem;
-  padding: 2rem;
-  border: 1px solid var(--hair2);
-  border-radius: var(--r);
-  background: var(--panel);
-  scroll-margin-top: 2rem;
-}
-@media (max-width: 40rem) {
-  .road {
-    padding: 1.5rem 1.25rem;
-  }
-}
-.road-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-}
-.road-body {
+/* Projects get the wide side, everything else a short column */
+.beyond {
   display: grid;
-  gap: 2rem 3rem;
-  align-items: center;
-  margin-top: 1.75rem;
+  gap: 3rem 4rem;
+  margin-top: 5rem;
 }
 @media (min-width: 56rem) {
-  .road-body {
-    grid-template-columns: 13rem minmax(0, 1fr);
+  .beyond {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+  .beyond > section + section {
+    padding-left: 2rem;
+    border-left: 2px solid var(--mdx-yellow);
   }
 }
-.road .bib {
-  max-width: 13rem;
+.beyond p {
+  margin: 0.75rem 0 1rem;
 }
-.road .bib-top {
-  padding-block: 0.625rem;
-  font-size: var(--fs-sm);
+.project {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: 1rem;
+  padding: 1.25rem 0;
+  border-block: 1px solid var(--hair2);
 }
-.road .bib-foot {
-  padding: 0.625rem 1.75rem;
+.project b,
+.project span span {
+  display: block;
 }
-.road .pin {
-  background: var(--panel);
+.project b {
+  font: 700 var(--fs-md) / var(--lh-tight) var(--display);
+  color: var(--head);
 }
-.road-post {
-  margin-top: 1.75rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--hair2);
+.project:hover b {
+  color: var(--accent);
+}
+.project span span {
+  margin-top: 0.25rem;
+  color: var(--fg);
+}
+.project svg {
+  flex: none;
+}
+
+/* ---------- Running ---------- */
+
+.running-header {
+  display: grid;
+  gap: 2.5rem 4rem;
+  align-items: center;
+}
+@media (min-width: 56rem) {
+  .running-header {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+}
+.running-header p:not(.bib p) {
+  max-width: 36rem;
+  margin-bottom: 1.25rem;
+}
+.running-header .bib p {
+  margin-top: 0;
+  color: inherit;
+}
+.running-posts {
+  margin-top: 5rem;
+}
+.running-posts h2 {
+  margin-bottom: 1.25rem;
 }
 
 /* Training log: text beside one bar per week */
 .training {
   display: grid;
-  gap: 1.5rem 2.5rem;
+  gap: 2rem 4rem;
   align-items: end;
-  scroll-margin-top: 2rem;
+  margin-top: 2.5rem;
 }
 @media (min-width: 56rem) {
   .training {
-    grid-template-columns: 17rem minmax(0, 1fr);
+    grid-template-columns: 22rem minmax(0, 1fr);
   }
-}
-.training h3 {
-  font: 700 var(--fs-lg) / var(--lh-tight) var(--display);
-  letter-spacing: -0.015em;
-  color: var(--head);
-}
-.training-text {
-  font-size: 1rem;
 }
 .training-text p {
   margin-top: 0.75rem;
@@ -459,7 +475,7 @@ a:hover {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  height: 8.5rem;
+  height: 11rem;
   padding-top: 1.75rem;
   border-bottom: 1px solid var(--line);
 }
