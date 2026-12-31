@@ -112,9 +112,13 @@ export default async function PostPage({
 
         <div className="prose">{mdxContent}</div>
 
-        <a href="#top" className="to-top">
-          <ArrowUp aria-hidden className="h-4 w-4" />
-          Back to top
+        <a
+          href="#top"
+          className="to-top"
+          aria-label="Back to top"
+          title="Back to top"
+        >
+          <ArrowUp aria-hidden className="h-7 w-7" />
         </a>
 
         {(newer || older) && (

@@ -533,21 +533,16 @@ a:hover {
   border-color: var(--mdx-yellow);
 }
 
+/* Icon only, with padding for a comfortable tap target */
 .to-top {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  display: block;
   width: fit-content;
-  margin: 3rem 0 0 auto;
-  padding: 0.5rem 0.875rem;
-  border: 1px solid var(--hair2);
-  border-radius: var(--r);
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--head);
+  margin: 2.5rem -0.5rem 0 auto;
+  padding: 0.5rem;
+  color: var(--accent);
 }
 .to-top:hover {
-  border-color: var(--accent);
+  color: var(--head);
 }
 @media (prefers-reduced-motion: no-preference) {
   html {
