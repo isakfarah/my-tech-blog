@@ -11,9 +11,9 @@ export function TrainingLog() {
   const max = Math.max(...weeks.map((w) => w.km));
 
   return (
-    <section id="road-to-113" className="training">
+    <div id="road-to-113" className="training">
       <div className="training-text">
-        <h2>Road to 1:13</h2>
+        <h3>Road to 1:13</h3>
         <p>
           My best half marathon is <b>{best}</b>, so there are <b>{gap}</b>{" "}
           minutes left to find.
@@ -66,6 +66,6 @@ export function TrainingLog() {
           })}
         </ol>
       </figure>
-    </section>
+    </div>
   );
 }

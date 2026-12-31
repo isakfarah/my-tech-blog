@@ -1,83 +1,80 @@
 import Link from "next/link";
 import { getAllPostsMetadata } from "../../lib/mdx";
+import { FailurePath } from "./components/failure-path";
 import { PostList } from "./components/post-list";
 import { RaceBib } from "./components/race-bib";
 import { TrainingLog } from "./components/training-log";
 
-const RECENT_POSTS = 6;
+const RECENT_POSTS = 5;
+const RECENT_RUNNING_POSTS = 1;
 
 export default function Home() {
   const posts = getAllPostsMetadata();
+  const running = posts.filter((post) => post.category === "running");
+  const engineering = posts.filter((post) => post.category !== "running");
 
   return (
     <>
       <section className="hero">
-        <div>
-          <h1>
-            Built for the <span className="marker">long run</span>
-          </h1>
-          <p className="lead">
-            Hi <span aria-hidden="true">👋</span> I’m Isak, a senior software
-            engineer, consultant and long-distance runner.
-          </p>
-          <p className="detail">
-            I write about distributed systems, Kafka, and endurance, with a
-            bias towards resilience, context, and long-term thinking.
-          </p>
-          <div className="hero-links">
-            <Link href="/about" className="link">
-              More about me
+        <h1>
+          Built for the <span className="marker">long run</span>
+        </h1>
+        <p className="lead">
+          Hi <span aria-hidden="true">👋</span> I’m Isak, a senior software
+          engineer and consultant. I write about Kafka and distributed systems:
+          what breaks, and how to build so it survives.
+        </p>
+        <div className="hero-links">
+          <Link href="/about" className="link">
+            More about me
+          </Link>
+        </div>
+      </section>
+
+      <section className="desk">
+        <div className="desk-intro">
+          <div>
+            <h2>At the desk</h2>
+            <p>
+              5+ years of building backend systems with Java, Spring and Kafka.
+              I’m most interested in what happens over time, when abstractions
+              leak and assumptions break.
+            </p>
+            <Link href="/tags/tech" className="link">
+              All engineering posts
             </Link>
-            <a
-              href="https://www.strava.com/athletes/142589576"
-              data-umami-event="Strava link"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link"
-            >
-              Follow my training
-            </a>
           </div>
+          <FailurePath />
         </div>
-        <RaceBib />
+        <PostList posts={engineering.slice(0, RECENT_POSTS)} />
       </section>
 
-      <section>
-        <div className="section-head">
-          <h2>Latest posts</h2>
-          <Link href="/archive" className="link">
-            All posts
-          </Link>
-        </div>
-        <PostList posts={posts.slice(0, RECENT_POSTS)} />
-      </section>
-
-      <TrainingLog />
-
-      <div className="pair">
-        <section>
-          <h2>At the desk</h2>
-          <p>
-            5+ years of building backend systems, and a soft spot for Kafka and
-            distributed systems. I’m interested in what happens over time, when
-            abstractions leak and assumptions break.
-          </p>
-          <Link href="/tags/tech" className="link">
-            Read about tech
-          </Link>
-        </section>
-        <section>
+      <section id="on-the-road" className="road">
+        <div className="road-head">
           <h2>On the road</h2>
-          <p>
-            The A-goal is a 1:13 half marathon. A sub-35 10k is still on too,
-            after a 35:31 without training specifically for it. Consistency
-            beats intensity.
+          <a
+            href="https://www.strava.com/athletes/142589576"
+            data-umami-event="Strava link"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="link"
+          >
+            Follow my training
+          </a>
+        </div>
+        <div className="road-body">
+          <RaceBib />
+          <TrainingLog />
+        </div>
+        {running.slice(0, RECENT_RUNNING_POSTS).map((post) => (
+          <p key={post.slug} className="road-post">
+            From the blog:{" "}
+            <Link href={`/blog/${post.slug}`} className="link">
+              {post.title}
+            </Link>
           </p>
-          <Link href="/tags/running" className="link">
-            Read about running
-          </Link>
-        </section>
-      </div>
+        ))}
+      </section>
     </>
   );
 }
