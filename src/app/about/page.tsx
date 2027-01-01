@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const social = [
-  { href: "https://github.com/kianfarah", Icon: SiGithub, label: "GitHub" },
+  { href: "https://github.com/isakfarah", Icon: SiGithub, label: "GitHub" },
   { href: "https://www.linkedin.com/in/isak-farah-5b86a5166/", Icon: FaLinkedin, label: "LinkedIn" },
   { href: "https://www.instagram.com/runwithisak/", Icon: SiInstagram, label: "Instagram" },
   { href: "https://www.strava.com/athletes/142589576", Icon: SiStrava, label: "Strava" },

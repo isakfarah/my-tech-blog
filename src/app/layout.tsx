@@ -79,7 +79,7 @@ export default function RootLayout({
               <span>© {currentYear} Isak Farah</span>
               <div className="footer-end">
                 <a
-                  href="https://github.com/kianfarah"
+                  href="https://github.com/isakfarah"
                   data-umami-event="GitHub link"
                   target="_blank"
                   rel="noopener noreferrer"

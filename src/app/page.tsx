@@ -61,7 +61,7 @@ export default function Home() {
           <p className="eyebrow">Where I break it down</p>
           <h2>What I’m building</h2>
           <a
-            href="https://github.com/kianfarah/spring-crash-course"
+            href="https://github.com/isakfarah/spring-crash-course"
             data-umami-event="Spring crash course link"
             target="_blank"
             rel="noopener noreferrer"
